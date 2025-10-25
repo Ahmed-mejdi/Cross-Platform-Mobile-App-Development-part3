@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:appwrite/models.dart';
+import 'package:provider/provider.dart';
 import '../services/note_service.dart';
 import '../components/note_item.dart';
 import '../components/add_note_modal.dart';
+import '../providers/auth_provider.dart';
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({Key? key}) : super(key: key);
@@ -25,13 +27,17 @@ class _NotesScreenState extends State<NotesScreen> {
 
   // Function to fetch notes from the database
   Future<void> _fetchNotes() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (authProvider.user == null) return;
+
     try {
       setState(() {
         _isLoading = true;
         _error = null;
       });
 
-      final fetchedNotes = await _noteService.getNotes();
+      // Pass the user ID when fetching notes
+      final fetchedNotes = await _noteService.getNotes(userId: authProvider.user!.$id);
 
       setState(() {
         _notes = fetchedNotes;
@@ -90,6 +96,33 @@ class _NotesScreenState extends State<NotesScreen> {
     });
   }
 
+  // Build empty state widget
+  Widget _buildEmptyNotesView() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: const [
+          Text(
+            "You don't have any notes yet.",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: 10),
+          Text(
+            "Tap the '+ Add Note' button to create your first note!",
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -120,33 +153,39 @@ class _NotesScreenState extends State<NotesScreen> {
 
             // Show loading indicator
             if (_isLoading && _notes.isEmpty)
-              const Center(child: CircularProgressIndicator()),
+              const Expanded(
+                child: Center(child: CircularProgressIndicator()),
+              ),
 
             // Show error message
             if (_error != null && _notes.isEmpty)
-              Center(
-                child: Text(
-                  _error!,
-                  style: const TextStyle(color: Colors.red, fontSize: 16),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: Colors.red, fontSize: 16),
+                  ),
                 ),
               ),
 
-            // Show the notes list
-            if (!_isLoading || _notes.isNotEmpty)
+            // Show empty state or notes list
+            if (!_isLoading && _error == null)
               Expanded(
-                child: RefreshIndicator(
-                  onRefresh: _fetchNotes,
-                  child: ListView.builder(
-                    itemCount: _notes.length,
-                    itemBuilder: (context, index) {
-                      return NoteItem(
-                        note: _notes[index],
-                        onNoteDeleted: _handleNoteDeleted,
-                        onNoteUpdated: _handleNoteUpdated,
-                      );
-                    },
-                  ),
-                ),
+                child: _notes.isEmpty
+                    ? _buildEmptyNotesView()
+                    : RefreshIndicator(
+                        onRefresh: _fetchNotes,
+                        child: ListView.builder(
+                          itemCount: _notes.length,
+                          itemBuilder: (context, index) {
+                            return NoteItem(
+                              note: _notes[index],
+                              onNoteDeleted: _handleNoteDeleted,
+                              onNoteUpdated: _handleNoteUpdated,
+                            );
+                          },
+                        ),
+                      ),
               ),
           ],
         ),

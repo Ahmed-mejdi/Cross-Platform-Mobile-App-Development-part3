@@ -1,40 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
+import '../widgets/logout_button.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+
+    if (authProvider.loading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Notes App'),
+        backgroundColor: Colors.deepOrange,
+        actions: const [
+          LogoutButton(),
+        ],
+      ),
       body: Column(
         children: [
-          Container(
-            height: 100,
-            color: Colors.blue,
-            padding: const EdgeInsets.only(
-              bottom: 15,
-              left: 20,
-              right: 20,
-            ),
-            alignment: Alignment.bottomLeft,
-            child: const Text(
-              'Notes App',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
-                    'Welcome to Notes App',
-                    style: TextStyle(
+                  Text(
+                    'Welcome, ${authProvider.user?.name ?? 'User'}!',
+                    style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                     ),
@@ -55,7 +57,7 @@ class HomeScreen extends StatelessWidget {
                       Navigator.pushNamed(context, '/notes');
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
+                      backgroundColor: Colors.deepOrange,
                       padding: const EdgeInsets.symmetric(
                         vertical: 12,
                         horizontal: 30,

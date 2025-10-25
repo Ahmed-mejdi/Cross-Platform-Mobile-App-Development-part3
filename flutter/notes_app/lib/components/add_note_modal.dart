@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/note_service.dart';
+import '../providers/auth_provider.dart';
 
 class AddNoteModal extends StatefulWidget {
   final Function(Map<String, dynamic>) onNoteAdded;
@@ -38,6 +40,9 @@ class _AddNoteModalState extends State<AddNoteModal> {
 
   // Save the new note
   Future<void> _handleSave() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (authProvider.user == null) return;
+
     // Basic form validation
     final title = _titleController.text.trim();
     final content = _contentController.text.trim();
@@ -59,7 +64,7 @@ class _AddNoteModalState extends State<AddNoteModal> {
       final noteData = {
         'title': title,
         'content': content,
-        'userId': 'current-user-id', // We'll replace this with actual user ID later
+        'userId': authProvider.user!.$id, // Add the current user's ID
       };
 
       // Call create note service

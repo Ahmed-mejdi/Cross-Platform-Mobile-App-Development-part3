@@ -8,12 +8,14 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { createNote } from "../services/note-service";
+import { useAuth } from "../contexts/AuthContext";
 
 const AddNoteModal = ({ visible, onClose, onNoteAdded }) => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const { user } = useAuth();
 
   // Reset form state
   const resetForm = () => {
@@ -44,7 +46,7 @@ const AddNoteModal = ({ visible, onClose, onNoteAdded }) => {
       const noteData = {
         title: title.trim(),
         content: content.trim(),
-        userId: "current-user-id", // We'll replace this with actual user ID later
+        userId: user.$id, // Add the current user's ID
       };
 
       // Call create note service

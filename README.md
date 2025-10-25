@@ -16,12 +16,15 @@ Welcome to this comprehensive tutorial that teaches both **React Native** and **
 2. [Development Environment Setup](#2-development-environment-setup)
 3. [Project Structure and Fundamentals](#3-project-structure)
 4. [UI Components and Styling](#4-ui-components-and-styling)
-5. [Building the Notes App](#5-building-the-notes-app)
-6. [Database Integration with Appwrite](#6-database-integration)
-7. [Authentication](#7-authentication)
-8. [Deployment and Publishing](#8-deployment)
+5. [Building the Notes App - Part 2](#5-building-the-notes-app)
+6. [Database Integration with Appwrite - Part 2](#6-database-integration)
+7. [Authentication - Part 3](#7-authentication)
+8. [User-Specific Note Filtering - Part 3](#8-user-filtering)
+9. [Empty State Display - Part 3](#9-empty-state)
+10. [Deployment and Publishing - Part 4](#10-deployment)
 
 ---
+
 
 ## 1. Introduction to React Native and Flutter {#1-introduction}
 

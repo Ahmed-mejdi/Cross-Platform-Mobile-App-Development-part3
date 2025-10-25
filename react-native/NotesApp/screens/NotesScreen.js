@@ -10,22 +10,27 @@ import {
 import { getNotes } from "../services/note-service";
 import NoteItem from "../components/NoteItem";
 import AddNoteModal from "../components/AddNoteModal";
+import { useAuth } from "../contexts/AuthContext";
 
 const NotesScreen = () => {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
-    fetchNotes();
-  }, []);
+    if (user) {
+      fetchNotes();
+    }
+  }, [user]);
 
   // Function to fetch notes from the database
   const fetchNotes = async () => {
     try {
       setLoading(true);
-      const fetchedNotes = await getNotes();
+      // Pass the user ID when fetching notes
+      const fetchedNotes = await getNotes(user.$id);
       setNotes(fetchedNotes);
     } catch (err) {
       console.error("Error fetching notes:", err);
@@ -53,6 +58,18 @@ const NotesScreen = () => {
       currentNotes.map((note) =>
         note.$id === updatedNote.$id ? updatedNote : note
       )
+    );
+  };
+
+  // Render empty state component
+  const renderEmptyComponent = () => {
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyText}>You don't have any notes yet.</Text>
+        <Text style={styles.emptySubtext}>
+          Tap the "+ Add Note" button to create your first note!
+        </Text>
+      </View>
     );
   };
 
@@ -97,7 +114,8 @@ const NotesScreen = () => {
             onNoteUpdated={handleNoteUpdated}
           />
         )}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={notes.length === 0 ? styles.emptyListContent : styles.listContent}
+        ListEmptyComponent={!loading && renderEmptyComponent()}
         refreshing={loading}
         onRefresh={fetchNotes}
       />
@@ -140,6 +158,27 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 20,
+  },
+  emptyListContent: {
+    flexGrow: 1,
+    justifyContent: "center",
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 10,
+    color: "#333",
+  },
+  emptySubtext: {
+    fontSize: 16,
+    color: "#666",
+    textAlign: "center",
   },
   centered: {
     flex: 1,
